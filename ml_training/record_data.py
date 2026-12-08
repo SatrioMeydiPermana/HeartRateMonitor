@@ -1,25 +1,3 @@
-"""
-Rekam data ASLI dari sensor ESP32-C3 + AD8232 lewat BLE ke CSV berlabel (untuk train_model.py --csv).
-Berjalan di laptop (bukan di aplikasi Android), jadi UI aplikasi tidak berubah.
-
-  pip install bleak
-  python record_data.py --age 20 --label NORMAL   --minutes 3 --session duduk1
-  python record_data.py --age 20 --label EXERCISE --minutes 3 --session jogging1
-  python record_data.py --age 20 --label DANGER   --minutes 1 --session sprint1
-
-Satu baris CSV = satu window (15 detik BPM @1Hz + 300 sampel ECG terakhir), 1 baris / detik.
-Kolom: mean_bpm,std_bpm,delta_bpm,hr_ratio,ecg_std,ecg_range,label,session
-Gunakan --session berbeda untuk tiap rekaman: train_model.py memisahkan data uji per sesi
-(window yang tumpang tindih dalam satu sesi tidak boleh bocor ke data uji).
-
-Panduan label (label = KONDISI YANG ANDA JALANI saat merekam, bukan tebakan sistem):
-  NORMAL   duduk, berdiri, jalan santai
-  EXERCISE jogging, naik tangga cepat, olahraga sedang-berat
-  DANGER   usaha maksimal hingga >90% Max HR (220 - umur). Lakukan HANYA bila sehat dan aman,
-           berhenti jika pusing/nyeri dada/sesak. Data ini = kerja keras, BUKAN kondisi medis berbahaya.
-
-Prototipe peringatan dini — BUKAN alat diagnosis medis.
-"""
 import argparse
 import asyncio
 import csv
