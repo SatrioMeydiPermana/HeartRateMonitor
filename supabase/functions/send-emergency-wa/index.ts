@@ -1,15 +1,6 @@
-// Supabase Edge Function: kirim pesan WA darurat ke kontak darurat milik user yang login.
-//
-// Deploy:
-//   supabase functions deploy send-emergency-wa
-//   supabase secrets set FONNTE_TOKEN=xxxxx
-//
-// Contoh ini memakai Fonnte (https://fonnte.com). Ganti blok "kirim" bila memakai provider lain
-// (mis. WhatsApp Cloud API) — cek dokumentasi provider untuk format request/response terbaru.
-// Nomor tujuan SELALU diambil dari tabel profiles milik pemanggil, bukan dari body request.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const RATE_LIMIT_MS = 3 * 60 * 1000; // maks 1 pesan terkirim / 3 menit / user
+const RATE_LIMIT_MS = 3 * 60 * 1000; 
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
