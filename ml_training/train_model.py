@@ -1,18 +1,3 @@
-"""
-Latih klasifier ringan NORMAL / EXERCISE / DANGER lalu export ke TensorFlow Lite.
-
-Output (default ke ../app/src/main/assets):
-  hr_state_model.tflite   input float32 [1,6] (fitur SUDAH dinormalisasi) -> output float32 [1,3] softmax
-  hr_state_scaler.json    {features, classes, mean, scale}  -> dibaca HeartRateStateClassifier.kt
-
-Default: HANYA data asli hasil rekaman sensor (record_data.py):
-  python train_model.py --csv data_real.csv
-CSV wajib punya kolom: mean_bpm,std_bpm,delta_bpm,hr_ratio,ecg_std,ecg_range,label
-(label = NORMAL | EXERCISE | DANGER). Kolom opsional `session` -> data uji dipisah per sesi.
-Data sintetis hanya untuk uji pipeline dan harus diminta eksplisit: --synthetic.
-
-Prototipe peringatan dini — BUKAN alat diagnosis medis.
-"""
 import argparse
 import json
 from pathlib import Path
@@ -37,7 +22,6 @@ MIN_SESSIONS = 3
 
 
 def load_data(csv_path, n_synth, seed):
-    """Return X, y, groups (groups=None bila tidak ada kolom session)."""
     if csv_path is None:
         X, y = generate(n_synth, seed)
         return X, y, None
@@ -46,7 +30,6 @@ def load_data(csv_path, n_synth, seed):
     missing = [c for c in FEATURES + ["label"] if c not in df.columns]
     if missing:
         raise SystemExit(f"Kolom CSV kurang: {missing}")
-    # Tolak data di luar rentang fisik sensor (BPM 30-220, ADC 12-bit 0-4095, dst.)
     invalid = pd.Series(False, index=df.index)
     for col, (lo, hi) in VALID_RANGES.items():
         invalid |= ~df[col].between(lo, hi)
@@ -114,7 +97,6 @@ def main():
     scale[scale == 0] = 1.0  # hindari bagi nol
     Xs_tr, Xs_te = (X_tr - mean) / scale, (X_te - mean) / scale
 
-    # DANGER paling penting -> bobot lebih besar agar recall-nya tinggi
     class_weight = {0: 1.0, 1: 1.2, 2: 2.0}
 
     model = build_model(len(FEATURES), len(CLASSES))
@@ -145,7 +127,6 @@ def main():
         "max": [float(v) for v in X_tr.max(axis=0)],
     }, indent=2))
 
-    # ---- Cek paritas Keras vs TFLite ----
     interp = tf.lite.Interpreter(model_content=tflite)
     interp.allocate_tensors()
     i_in, i_out = interp.get_input_details()[0], interp.get_output_details()[0]
