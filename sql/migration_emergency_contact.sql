@@ -1,6 +1,3 @@
--- Migrasi untuk database yang SUDAH dibuat dengan schema.sql versi lama.
--- Jalankan sekali di Supabase SQL Editor.
-
 alter table public.profiles
   add column if not exists emergency_contact_name  text,
   add column if not exists emergency_contact_phone text;
