@@ -1,14 +1,3 @@
-"""
-Ekstraksi fitur window — HARUS identik dengan ml/HeartRateFeatureExtractor.kt di aplikasi.
-
-Urutan fitur (dipakai Python, scaler.json, dan Kotlin):
-  0 mean_bpm   rata-rata BPM dalam window (1 titik / detik)
-  1 std_bpm    standar deviasi populasi (ddof = 0) BPM
-  2 delta_bpm  BPM terakhir - BPM pertama (perubahan/tren dalam window)
-  3 hr_ratio   mean_bpm / MaxHR, MaxHR = 220 - umur
-  4 ecg_std    standar deviasi populasi sinyal ECG mentah (ADC)
-  5 ecg_range  max - min sinyal ECG mentah (ADC)
-"""
 import numpy as np
 
 FEATURES = ["mean_bpm", "std_bpm", "delta_bpm", "hr_ratio", "ecg_std", "ecg_range"]
